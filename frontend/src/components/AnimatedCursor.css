@@ -1,0 +1,87 @@
+/* Hide default cursor */
+* {
+    cursor: none;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    cursor: none;
+}
+
+/* Animated Cursor Styles */
+.cursor {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: screen;
+}
+
+/* Outer ring cursor */
+.cursor-outer {
+    width: 30px;
+    height: 30px;
+    border: 2px solid rgba(201, 169, 110, 0.6);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(201, 169, 110, 0.3);
+    animation: cursorPulse 2s ease-in-out infinite;
+}
+
+.cursor-outer.cursor-pointer {
+    width: 40px;
+    height: 40px;
+    border-width: 3px;
+    box-shadow: 0 0 15px rgba(201, 169, 110, 0.6);
+    border-color: rgba(201, 169, 110, 0.9);
+}
+
+/* Inner dot cursor */
+.cursor-inner {
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #C9A96E 0%, #8B7355 100%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 8px rgba(201, 169, 110, 0.8);
+}
+
+.cursor-inner.cursor-pointer {
+    width: 12px;
+    height: 12px;
+    box-shadow: 0 0 12px rgba(201, 169, 110, 1);
+    background: linear-gradient(135deg, #8B7355 0%, #C9A96E 100%);
+}
+
+/* Pulse animation */
+@keyframes cursorPulse {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(201, 169, 110, 0.3),
+                    inset 0 0 10px rgba(201, 169, 110, 0.1);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(201, 169, 110, 0.6),
+                    inset 0 0 10px rgba(201, 169, 110, 0.2);
+    }
+}
+
+/* Mobile devices - use default cursor */
+@media (max-width: 768px) {
+    * {
+        cursor: auto;
+    }
+    
+    button,
+    a,
+    input,
+    select,
+    textarea {
+        cursor: pointer;
+    }
+
+    .cursor {
+        display: none;
+    }
+}
