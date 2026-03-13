@@ -6,6 +6,20 @@ import { logoBase64 } from './assets/logo-base64.js';
 
 const API_URL = 'http://localhost:5000/api';
 
+// AI intent display maps
+const INTENT_LABELS = {
+  'corporate-uniforms': 'Corporate Uniforms',
+  'merch':              'Brand Merch',
+  'event-wear':         'Event Wear',
+  'reseller':           'Reseller / Wholesale',
+};
+const INTENT_ICONS = {
+  'corporate-uniforms': '🏢',
+  'merch':              '🎨',
+  'event-wear':         '🎡',
+  'reseller':           '📦',
+};
+
 // Default pricing configuration
 const defaultPricing = {
   products: {
@@ -50,6 +64,7 @@ function App() {
   const [quoteRequests, setQuoteRequests] = useState([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [sendingQuote, setSendingQuote] = useState(null);
+  const [reanalyzingQuote, setReanalyzingQuote] = useState(null);
   
   const [pricing, setPricing] = useState(defaultPricing);
   const [showPricing, setShowPricing] = useState(false);
@@ -93,8 +108,15 @@ function App() {
       });
       const data = await response.json();
       if (data.success) {
+        if (data.quote) {
+          setQuoteRequests((prev) =>
+            prev.map((quote) =>
+              quote._id === quoteId ? { ...quote, ...data.quote } : quote
+            )
+          );
+        }
         alert('Quote sent successfully!');
-        fetchQuoteRequests(); // Refresh list
+        await fetchQuoteRequests(); // Keep list in sync with backend
       } else {
         alert('Failed to send quote: ' + data.message);
       }
@@ -120,6 +142,21 @@ function App() {
     } catch (error) {
       console.error('Error updating status:', error);
     }
+  };
+
+  // Re-run AI intent classification for a quote
+  const handleReanalyzeQuote = async (quoteId) => {
+    setReanalyzingQuote(quoteId);
+    try {
+      const response = await fetch(`${API_URL}/quotes/${quoteId}/analyze`, { method: 'POST' });
+      const data = await response.json();
+      if (data.success) {
+        fetchQuoteRequests();
+      }
+    } catch (error) {
+      console.error('Error re-analyzing quote:', error);
+    }
+    setReanalyzingQuote(null);
   };
 
   // Fetch quotes on mount and when view changes
@@ -492,7 +529,7 @@ function App() {
         /* Quote Requests View */
         <div className="quote-requests-container">
           <div className="requests-header">
-            <h2>📬 Incoming Quote Requests</h2>
+            <h2 >📬 Incoming Quote Requests</h2>
             <button className="refresh-btn" onClick={fetchQuoteRequests} disabled={loadingRequests}>
               {loadingRequests ? '⏳ Loading...' : '🔄 Refresh'}
             </button>
@@ -513,6 +550,12 @@ function App() {
                     <div className="request-info">
                       <span className="quote-number">{quote.quoteNumber}</span>
                       <span className={`status-badge ${quote.status}`}>{quote.status}</span>
+                      {quote.intelligence?.intent && (
+                        <span className={`intent-badge intent-${quote.intelligence.intent}`}>
+                          {INTENT_ICONS[quote.intelligence.intent]} {INTENT_LABELS[quote.intelligence.intent]}
+                          <span className="intent-confidence">{quote.intelligence.confidence}%</span>
+                        </span>
+                      )}
                     </div>
                     <span className="request-date">
                       {new Date(quote.createdAt).toLocaleDateString('en-IN', {
@@ -544,6 +587,30 @@ function App() {
                     <div className="request-message">
                       <h5>Message</h5>
                       <p>{quote.message}</p>
+                    </div>
+                  )}
+
+                  {quote.intelligence && (
+                    <div className="request-intelligence">
+                      <div className="intelligence-header">
+                        <span className="intelligence-title">🧠 AI Analysis</span>
+                        <div className="intelligence-probs">
+                          {Object.entries(quote.intelligence.probabilities || {}).map(([key, pct]) => (
+                            <div key={key} className="prob-pill" title={`${INTENT_LABELS[key]}: ${pct}%`}>
+                              <div className="prob-fill" style={{ width: `${pct}%` }} data-intent={key} />
+                              <span>{INTENT_ICONS[key]} {pct}%</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <p className="intelligence-summary">{quote.intelligence.summary}</p>
+                      {quote.intelligence.signals && quote.intelligence.signals.length > 0 && (
+                        <ul className="intelligence-signals">
+                          {quote.intelligence.signals.slice(0, 3).map((sig, i) => (
+                            <li key={i}>{sig}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   )}
 
@@ -588,6 +655,14 @@ function App() {
                       <option value="rejected">Rejected</option>
                       <option value="expired">Expired</option>
                     </select>
+                    <button
+                      className="reanalyze-btn"
+                      onClick={() => handleReanalyzeQuote(quote._id)}
+                      disabled={reanalyzingQuote === quote._id}
+                      title="Re-run AI analysis"
+                    >
+                      {reanalyzingQuote === quote._id ? '⏳' : '🧠'} Analyze
+                    </button>
                   </div>
                 </div>
               ))}

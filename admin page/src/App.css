@@ -827,8 +827,9 @@
 
 .requests-header h2 {
   margin: 0;
-  color: #1b1c30;
+  color: #e2e8f0;
   font-size: 1.5rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .refresh-btn {
@@ -1108,6 +1109,141 @@
   background: white;
 }
 
+/* ========== AI INTELLIGENCE PANEL ========== */
+
+/* Intent badge (in request header) */
+.intent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.intent-badge.intent-corporate-uniforms { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.intent-badge.intent-merch              { background: #ede9fe; color: #7c3aed; border: 1px solid #ddd6fe; }
+.intent-badge.intent-event-wear         { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+.intent-badge.intent-reseller           { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+
+.intent-confidence {
+  display: inline-block;
+  background: rgba(0,0,0,0.10);
+  border-radius: 10px;
+  padding: 1px 6px;
+  margin-left: 4px;
+  font-size: 0.65rem;
+}
+
+/* Intelligence section card */
+.request-intelligence {
+  background: linear-gradient(135deg, #f8faff 0%, #f0f4ff 100%);
+  border: 1px solid #dde5ff;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.intelligence-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.intelligence-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #4c52a7;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+/* Probability mini-bars */
+.intelligence-probs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.prob-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #374151;
+  background: #e8edf8;
+  border-radius: 12px;
+  padding: 2px 8px;
+  overflow: hidden;
+  min-width: 50px;
+  gap: 2px;
+}
+
+.prob-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 12px;
+  opacity: 0.22;
+  pointer-events: none;
+  transition: width 0.6s ease;
+}
+.prob-fill[data-intent="corporate-uniforms"] { background: #1d4ed8; }
+.prob-fill[data-intent="merch"]              { background: #7c3aed; }
+.prob-fill[data-intent="event-wear"]         { background: #c2410c; }
+.prob-fill[data-intent="reseller"]           { background: #15803d; }
+
+.intelligence-summary {
+  font-size: 0.85rem;
+  color: #334155;
+  line-height: 1.55;
+  margin: 0 0 8px 0;
+}
+
+.intelligence-signals {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+/* Re-analyze button */
+.reanalyze-btn {
+  background: #f0f4ff;
+  color: #4c52a7;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.reanalyze-btn:hover:not(:disabled) {
+  background: #e0e7ff;
+  border-color: #818cf8;
+}
+
+.reanalyze-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
   .request-item {
     grid-template-columns: 1fr 1fr;
@@ -1118,7 +1254,16 @@
   }
   
   .send-quote-btn,
-  .status-select {
+  .status-select,
+  .reanalyze-btn {
     width: 100%;
+  }
+
+  .intelligence-header {
+    flex-direction: column;
+  }
+
+  .intelligence-probs {
+    justify-content: flex-start;
   }
 }

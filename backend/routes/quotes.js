@@ -3,6 +3,7 @@ const router = express.Router();
 const Quote = require('../models/Quote');
 const { sendQuoteEmail, sendAdminNotification } = require('../services/emailService');
 const { generateQuotePDF } = require('../services/pdfService');
+const { analyzeQuote }    = require('../services/quoteIntelligenceService');
 
 // Pricing configuration (matching frontend)
 const pricing = {
@@ -99,6 +100,15 @@ router.post('/', async (req, res) => {
     });
 
     await quote.save();
+
+    // AI intent classification
+    try {
+      quote.intelligence = analyzeQuote(quote);
+      await quote.save();
+      console.log(`🧠 Quote ${quote.quoteNumber} classified as: ${quote.intelligence.intent} (${quote.intelligence.confidence}% confidence)`);
+    } catch (intelligenceError) {
+      console.error('Intelligence analysis failed:', intelligenceError);
+    }
 
     // Auto-send quote to customer
     try {
@@ -235,7 +245,8 @@ router.post('/:id/send', async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Quote sent successfully to ' + quote.customer.email
+      message: 'Quote sent successfully to ' + quote.customer.email,
+      quote
     });
 
   } catch (error) {
@@ -280,6 +291,25 @@ router.patch('/:id/status', async (req, res) => {
       message: 'Failed to update quote',
       error: error.message
     });
+  }
+});
+
+// POST - Re-run AI intent classification for an existing quote
+router.post('/:id/analyze', async (req, res) => {
+  try {
+    const quote = await Quote.findById(req.params.id);
+    if (!quote) {
+      return res.status(404).json({ success: false, message: 'Quote not found' });
+    }
+    quote.intelligence = analyzeQuote(quote);
+    await quote.save();
+    if (req.app.get('io')) {
+      req.app.get('io').emit('quoteUpdated', quote);
+    }
+    res.json({ success: true, intelligence: quote.intelligence });
+  } catch (error) {
+    console.error('Error analyzing quote:', error);
+    res.status(500).json({ success: false, message: 'Failed to analyze quote', error: error.message });
   }
 });
 

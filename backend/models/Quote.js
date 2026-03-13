@@ -75,7 +75,17 @@ const quoteSchema = new mongoose.Schema({
     type: Date,
     default: () => new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
   },
-  sentAt: Date
+  sentAt: Date,
+
+  // AI Intent Classification
+  intelligence: {
+    intent:        { type: String, enum: ['corporate-uniforms', 'merch', 'event-wear', 'reseller'] },
+    confidence:    Number,
+    summary:       String,
+    signals:       [String],
+    probabilities: mongoose.Schema.Types.Mixed,
+    analyzedAt:    Date,
+  },
 });
 
 // Auto-generate quote number before saving
